@@ -1,0 +1,9 @@
+---
+import { blockComponents } from '@literary-universe/emdash/astro'
+const Latest = blockComponents.literaryUniverseLatest
+const Featured = blockComponents.literaryUniverseFeatured
+const base = { blogId: 'ink' }
+---
+<Latest node={{ ...base, _type: 'literaryUniverseLatest', count: '1' }} />
+<Featured node={{ ...base, _type: 'literaryUniverseFeatured', postId: 'b' }} />
+<Featured node={{ ...base, _type: 'literaryUniverseFeatured', postId: 'removed' }} />
