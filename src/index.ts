@@ -22,7 +22,8 @@ const labels = {
 type Options = { editorLanguage?: keyof typeof labels }
 
 function blocks({ editorLanguage = 'en' }: Options): NonNullable<PluginDescriptor['portableTextBlocks']> {
-  const strings = labels[editorLanguage]
+  const strings = typeof editorLanguage === 'string' && editorLanguage.toLowerCase().split('-')[0] === 'cs'
+    ? labels.cs : labels.en
   const fields = [
     { type: 'text_input' as const, action_id: 'blogId', label: strings.blog },
     { type: 'text_input' as const, action_id: 'language', label: strings.language },

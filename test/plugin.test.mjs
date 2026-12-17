@@ -28,11 +28,22 @@ test('registers both blocks with the native runtime and editor manifest', () => 
 test('requests the selected language without credentials and limits valid entries', async () => {
   const calls = []
   const rows = await readPosts({ ...latest, language: 'pt-BR', count: '1' }, async (url, opts) => {
-    calls.push([url.href, opts.credentials, opts.redirect, opts.cache])
+    calls.push([url.href, opts.credentials, opts.redirect, opts.headers['Cache-Control']])
     return fixture()
   })
-  assert.deepEqual(calls, [['https://literaryuniverse.com/api/blogs/ink/feed.json?lang=pt-BR', 'omit', 'error', 'no-store']])
+  assert.deepEqual(calls, [['https://literaryuniverse.com/api/blogs/ink/feed.json?lang=pt-BR', 'omit', 'manual', 'no-store']])
   assert.deepEqual(rows.map(row => row.id), ['a'])
+})
+
+test('blank settings use three posts and an unsupported editor locale uses English', async () => {
+  const request = async () => Response.json({ items: ['a', 'b', 'c', 'd'].map(id => ({ ...items[1], id })) })
+  for (const count of ['', '  ', null, undefined]) {
+    assert.equal((await readPosts({ ...latest, count }, request)).length, 3)
+  }
+  assert.equal((await readPosts({ ...latest, count: 2 }, request)).length, 2)
+  const label = editorLanguage => literaryUniverse({ editorLanguage }).portableTextBlocks[0].label
+  assert.equal(label('de'), label('en'))
+  assert.equal(label('CS-CZ'), label('cs'))
 })
 
 test('featured never substitutes a different post, and preserves disclosure', async () => {
@@ -52,7 +63,7 @@ test('invalid inputs never trigger a request', async () => {
 })
 
 test('hides failed, empty and malformed feeds', async () => {
-  for (const response of [new Response('', { status: 404 }), new Response('oops'), Response.json({}), Response.json({ items: [null] })]) {
+  for (const response of [new Response(JSON.stringify({ items }), { status: 302 }), new Response('', { status: 404 }), new Response('oops'), Response.json({}), Response.json({ items: [null] })]) {
     assert.deepEqual(await readPosts(latest, async () => response), [])
   }
   assert.deepEqual(await readPosts(latest, async () => { throw new Error('timeout') }), [])

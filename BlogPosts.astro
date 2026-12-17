@@ -4,7 +4,7 @@ import { readPosts, type BlogBlock } from './dist/feed.js'
 interface Props { node: BlogBlock }
 const { node } = Astro.props
 const posts = await readPosts(node)
-const disclosure = Astro.currentLocale?.split('-')[0] === 'cs'
+const disclosure = Astro.currentLocale?.toLowerCase().split('-')[0] === 'cs'
   ? 'Vygenerováno umělou inteligencí'
   : 'AI-generated'
 const featured = node._type === 'literaryUniverseFeatured'

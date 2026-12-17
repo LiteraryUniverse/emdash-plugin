@@ -5,7 +5,10 @@
   "type": "module",
   "repository": "github:LiteraryUniverse/emdash-plugin",
   "exports": {
-    ".": "./dist/index.js",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./astro": "./astro.js",
     "./BlogPosts.astro": "./BlogPosts.astro"
   },

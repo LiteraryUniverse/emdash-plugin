@@ -25,7 +25,7 @@ export async function readPosts(block: BlogBlock, request = fetch): Promise<Summ
       (lang && !/^[a-z]{2,3}(-[a-zA-Z]{2,4})?$/.test(lang)) ||
       (featured && !id)) return []
 
-  const count = Number(block.count)
+  const count = typeof block.count === 'number' ? block.count : Number(text(block.count) || '3')
   const limit = featured ? 1 : Number.isInteger(count) ? Math.min(25, Math.max(1, count)) : 3
   const url = new URL(`https://literaryuniverse.com/api/blogs/${blog}/feed.json`)
   if (lang) url.searchParams.set('lang', lang)
@@ -34,10 +34,11 @@ export async function readPosts(block: BlogBlock, request = fetch): Promise<Summ
     const response = await request(url, {
       signal: AbortSignal.timeout(3000),
       credentials: 'omit',
-      redirect: 'error',
-      cache: 'no-store',
+      // Workers rejects redirect: 'error'. Reject 3xx below without following them.
+      redirect: 'manual',
+      headers: { 'Cache-Control': 'no-store' },
     })
-    if (!response.ok) return []
+    if (response.status !== 200) return []
     const feed = await response.json()
     if (!Array.isArray(feed?.items)) return []
     const results: Summary[] = []
