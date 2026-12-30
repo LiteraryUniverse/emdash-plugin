@@ -1,6 +1,6 @@
 {
   "name": "@literary-universe/emdash",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Literary Universe blog blocks for EmDash and Astro",
   "type": "module",
   "repository": "github:LiteraryUniverse/emdash-plugin",
@@ -10,11 +10,13 @@
       "default": "./dist/index.js"
     },
     "./astro": "./astro.js",
+    "./admin": "./admin.js",
     "./BlogPosts.astro": "./BlogPosts.astro"
   },
   "files": [
     "dist",
     "astro.js",
+    "admin.js",
     "BlogPosts.astro"
   ],
   "scripts": {
@@ -23,12 +25,16 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
+    "@tanstack/react-router": "1.163.2",
     "astro": ">=6",
-    "emdash": "^1.7.1"
+    "emdash": "^1.7.1",
+    "react": ">=18"
   },
   "devDependencies": {
     "astro": "7.5.1",
     "emdash": "1.7.1",
+    "happy-dom": "21.0.4",
+    "react-dom": "19.3.1",
     "typescript": "5.9.3"
   }
 }
