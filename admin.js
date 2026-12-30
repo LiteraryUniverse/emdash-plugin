@@ -1,3 +1,4 @@
+import { useBlocker } from '@tanstack/react-router'
 import { createElement as h, useEffect, useState, useRef } from 'react'
 import { apiFetch, parseApiResponse } from 'emdash/plugin-utils'
 
@@ -51,6 +52,8 @@ const translations = {
     FORBIDDEN: 'Check posting permissions and API scopes.',
     BAD_USER_INPUT: 'Check the title, slug and publication time.',
     MARKDOWN_UNSUPPORTED: 'Edit this body on Literary Universe to preserve its formatting.',
+    CONTENT_UNSUPPORTED: 'Edit this body on Literary Universe to preserve its formatting.',
+    NOT_FOUND: 'The post is unavailable. Refresh the post list.',
     FAILED_PRECONDITION: 'Check the blog and fan club settings on Literary Universe.',
     CONFIGURATION: 'Configure the blog ID and token on the server.',
     REQUEST_FAILED: 'Could not confirm the result. Check Literary Universe before retrying.',
@@ -95,6 +98,8 @@ const translations = {
     FORBIDDEN: 'Zkontrolujte oprávnění k publikaci a rozsah přístupu API.',
     BAD_USER_INPUT: 'Zkontrolujte název, adresu a čas publikace.',
     MARKDOWN_UNSUPPORTED: 'Pro zachování formátování upravte text na Literary Universe.',
+    CONTENT_UNSUPPORTED: 'Pro zachování formátování upravte text na Literary Universe.',
+    NOT_FOUND: 'Příspěvek není dostupný. Obnovte seznam příspěvků.',
     FAILED_PRECONDITION: 'Zkontrolujte nastavení blogu a fanklubu na Literary Universe.',
     CONFIGURATION: 'Nastavte na serveru ID blogu a token.',
     REQUEST_FAILED:
@@ -126,15 +131,12 @@ function Posts() {
       .map((tag) => tag.trim())
       .filter(Boolean)
   const dirty = Object.keys(changed).length > 0
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (event) => {
-      event.preventDefault()
-      event.returnValue = ''
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
+  useBlocker({
+    disabled: !dirty,
+    enableBeforeUnload: true,
+    shouldBlockFn: ({ current, next }) =>
+      current.pathname !== next.pathname && !window.confirm(labels.discard),
+  })
 
   function edit(row) {
     setPost(row)
@@ -219,7 +221,7 @@ function Posts() {
       h(
         'div',
         { style: actions },
-        button(labels.newPost, () => edit({ version: null }), false, true),
+        button(labels.newPost, () => edit({ version: null, isAIGenerated: false }), false, true),
         button(labels.refresh, load),
       ),
       !rows.length && !busy && !error && h('p', null, labels.empty),

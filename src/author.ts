@@ -96,7 +96,7 @@ export async function author(body: unknown, blogId?: string, token?: string, req
       },
       body: JSON.stringify(op),
     })
-    if (response.status !== 200) return failed
+    if (response.status !== 200 && (response.status < 400 || response.status >= 500)) return failed
     const result = await response.json()
     if (result.errors?.length) {
       const code = result.errors[0]?.extensions?.code
@@ -106,6 +106,8 @@ export async function author(body: unknown, blogId?: string, token?: string, req
           'CONFLICT',
           'FORBIDDEN',
           'MARKDOWN_UNSUPPORTED',
+          'CONTENT_UNSUPPORTED',
+          'NOT_FOUND',
           'BAD_USER_INPUT',
           'FAILED_PRECONDITION',
         ].includes(code)
@@ -113,6 +115,8 @@ export async function author(body: unknown, blogId?: string, token?: string, req
           : failed.error,
       }
     }
+    // A client error may explain a refusal, but can never confirm a write.
+    if (response.status !== 200) return failed
     if (op.query === queries.list)
       return { rows: result.data.rows.map((row: unknown) => project(row, blogId, true)) }
     return { row: project(result.data.row, blogId, false) }

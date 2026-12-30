@@ -107,3 +107,22 @@ test('the private handler reads credentials at runtime and scopes the request', 
   assert.equal(result.rows[0].id, 'post')
   assert.doesNotMatch(JSON.stringify(result), /secret|private|body/)
 })
+
+test('known GraphQL refusals are safe to display, partial error data is never success', async () => {
+  const save = { action: 'save', id: 'post', version: 'v1', post: { markdown: 'body' } }
+  for (const [status, code, error] of [
+    [400, 'MARKDOWN_UNSUPPORTED', 'MARKDOWN_UNSUPPORTED'],
+    [400, 'CONTENT_UNSUPPORTED', 'CONTENT_UNSUPPORTED'],
+    [404, 'NOT_FOUND', 'NOT_FOUND'],
+    [409, 'VERSION_CONFLICT', 'VERSION_CONFLICT'],
+    [400, 'UNKNOWN', 'REQUEST_FAILED'],
+    [400, null, 'REQUEST_FAILED'],
+    [500, 'FORBIDDEN', 'REQUEST_FAILED'],
+  ]) {
+    const errors = code ? [{ message: 'secret', extensions: { code } }] : []
+    const result = await author(save, 'ink', 'secret', async () =>
+      Response.json({ data: { row }, errors }, { status }),
+    )
+    assert.deepEqual(result, { error })
+  }
+})
