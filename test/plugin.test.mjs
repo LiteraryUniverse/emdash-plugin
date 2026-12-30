@@ -29,7 +29,7 @@ const fixture = async (url) => {
     return Response.json({
       items: [],
       _literary_universe: {
-        links: [{ section: 'questions', url: root + 'questions' }],
+        links: ['questions', 'fanarts', 'timelines'].map((section) => ({ section, url: root + section })),
         pages: [{ title: 'Books', url: root + 'page/books' }],
         fan_club: {
           url: root + 'fan-club',
@@ -118,6 +118,8 @@ test('featured never substitutes a different post, and preserves disclosure', as
 test('community links are translated and direct selections use the right query', async () => {
   const data = await readFeed({ ...latest, _type: 'literaryUniverseCommunity' }, 1, 'cs', fixture)
   assert.equal(data.links[0].title, 'Otázky a odpovědi')
+  assert.equal(data.links[1].title, 'Fanouškovská tvorba')
+  assert.equal(data.links[2].title, 'Časové osy')
   const seen = []
   const request = async (url) => {
     seen.push(url.search)
