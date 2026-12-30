@@ -1,9 +1,20 @@
 ---
-import { readPosts, type BlogBlock } from './dist/feed.js'
+import { labels } from './dist/labels.js'
+import { readFeed, type BlogBlock } from './dist/feed.js'
 
 interface Props { node: BlogBlock }
 const { node } = Astro.props
-const posts = await readPosts(node)
+const locale = Astro.currentLocale?.toLowerCase().split('-')[0] === 'cs' ? 'cs' : 'en'
+const t = labels[locale]
+const archive = node._type === 'literaryUniverseArchive'
+const key = 'lu_page_' + node.blogId
+const page = archive ? Number(Astro.url.searchParams.get(key) || 1) : 1
+const pageLink = (n: number) => {
+  const params = new URLSearchParams(Astro.url.search)
+  params.set(key, String(n))
+  return '?' + params
+}
+const {posts, club, links, next} = await readFeed(node, page, locale)
 const disclosure = Astro.currentLocale?.toLowerCase().split('-')[0] === 'cs'
   ? 'Vygenerováno umělou inteligencí'
   : 'AI-generated'
@@ -15,10 +26,34 @@ const Item = featured ? 'div' : 'li'
   <Container class="literary-universe-posts">
     {posts.map(post => (
       <Item>
+        {archive && post.image && <img loading="lazy" referrerpolicy="no-referrer" src={post.image} alt="" style="max-width:100%;height:auto" />}
         <a href={post.url}>{post.title}</a>
         {post.generated && <small> {disclosure}</small>}
+        {archive && <div>{post.author} <time datetime={post.date}>{post.date}</time> {post.tags.join(' · ')}</div>}
         {post.intro && <p>{post.intro}</p>}
       </Item>
     ))}
   </Container>
+)}
+
+{archive && next !== undefined && (page > 1 || next) && <nav>
+  {page > 1 && <a rel="prev" href={pageLink(page - 1)}>{t.newer}</a>}
+  {' '}
+  {next && <a rel="next" href={pageLink(page + 1)}>{t.older}</a>}
+</nav>}
+{node._type === 'literaryUniverseCommunity' && links?.length ? (
+  <nav aria-label={t.community}>
+    <ul>{links.map(item => <li><a href={item.url}>{item.title}</a></li>)}</ul>
+  </nav>
+) : null}
+{node._type === 'literaryUniverseFanClub' && club && (
+  <aside class="literary-universe-fan-club">
+    {club.introduction && <p>{club.introduction}</p>}
+    {club.tiers.length > 0 && <ul>{club.tiers.map(tier => <li>
+      <strong>{tier.name}</strong>
+      {tier.highlights.length > 0 && <ul>{tier.highlights.map(value => <li>{value}</li>)}</ul>}
+    </li>)}</ul>}
+    <a href={club.url}>{t.join}</a>
+    {club.access && <Fragment> · <a href={club.access}>{t.access}</a></Fragment>}
+  </aside>
 )}
