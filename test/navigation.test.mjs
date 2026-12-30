@@ -1,7 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import manifest from '../package.json' with { type: 'json' }
+import lock from '../package-lock.json' with { type: 'json' }
 import { Window } from 'happy-dom'
 import React, { act, createElement as h } from 'react'
+
+test('the plugin and EmDash admin share the same router context', () => {
+  const name = '@tanstack/react-router'
+  const admin = lock.packages['node_modules/@emdash-cms/admin']
+  assert.equal(manifest.peerDependencies[name], admin.dependencies[name])
+  const require = createRequire(import.meta.url)
+  const fromAdmin = createRequire(require.resolve('@emdash-cms/admin'))
+  assert.equal(require.resolve(name), fromAdmin.resolve(name))
+})
 
 test('dashboard navigation asks before discarding an unsaved draft', async (t) => {
   const win = new Window()

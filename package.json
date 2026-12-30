@@ -25,7 +25,7 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@tanstack/react-router": "^1.163.2",
+    "@tanstack/react-router": "1.163.2",
     "astro": ">=6",
     "emdash": "^1.7.1",
     "react": ">=18"

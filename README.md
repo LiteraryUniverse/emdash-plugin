@@ -64,6 +64,11 @@ import BlogPosts from '@literary-universe/emdash/BlogPosts.astro'
 
 ## Optional creator access
 
+The editor needs the same TanStack Router instance as EmDash admin. When
+upgrading EmDash, run `npm ls @tanstack/react-router` and check that both
+packages share one installation. Keep the plugin's router peer version
+aligned with the exact version used by `@emdash-cms/admin`.
+
 Set `authoring: true` in `literaryUniverse({ authoring: true })` and rebuild.
 Provide `LU_BLOG_ID` and `LU_BLOG_TOKEN` through the server runtime's
 `process.env`. On Workers use a Node-compatible runtime with environment
